@@ -52,7 +52,7 @@ Campos inválidos ficam destacados com a mensagem de erro abaixo. O envio só oc
 ### 1. Instalar as dependências
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/JVsalvan/controle-gastos-app
 cd controle-gastos
 npm install
 ```
