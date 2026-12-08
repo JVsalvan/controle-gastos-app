@@ -1,56 +1,135 @@
-# Welcome to your Expo app 👋
+# Controle de Gastos
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo mobile para registrar receitas e despesas e acompanhar o saldo do mês, feito com React Native + Expo.
 
-## Get started
+Trabalho Final de **Desenvolvimento para Dispositivos Móveis** — Faculdade Senac Criciúma, 2026.2
+Professor: Fabricio Junior · Aluno: Joao
 
-1. Install dependencies
+## O problema que o app resolve
 
-   ```bash
-   npm install
-   ```
+Quem não anota os gastos costuma chegar ao fim do mês sem saber para onde o dinheiro foi. O Controle de Gastos permite registrar cada receita e despesa em poucos toques, mostra o saldo do mês e compara o gasto de cada categoria (alimentação, transporte, lazer etc.) com um limite definido pelo próprio usuário.
 
-2. Start the app
+Os dados ficam salvos também no aparelho, então a lista continua disponível mesmo sem conexão com o servidor.
 
-   ```bash
-   npx expo start
-   ```
+## Telas
 
-In the output, you'll find options to open the app in a
+1. **Início:** saldo do mês (receitas, despesas e saldo) e lista de transações com filtro. Puxar para baixo atualiza; tocar em um item abre os detalhes.
+2. **Nova transação:** formulário de cadastro (descrito abaixo).
+3. **Detalhes:** mostra os dados da transação e permite editar ou excluir.
+4. **Resumo:** gasto por categoria no mês, com barra de progresso em relação ao limite de cada uma.
+5. **Configurações:** tema, moeda exibida e limpeza do cache local.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Formulário principal (Nova transação)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Campo | Tipo | Regra |
+|---|---|---|
+| Descrição | texto | obrigatório, mínimo 3 caracteres |
+| Valor | numérico | obrigatório, maior que zero |
+| Categoria | seletor | obrigatório (opções vêm da API) |
+| Data | texto com máscara | obrigatória, data válida (DD/MM/AAAA) |
+| Tipo | switch | despesa ou receita |
+| Observação | texto longo | opcional, até 150 caracteres |
 
-## Get a fresh project
+Campos inválidos ficam destacados com a mensagem de erro abaixo. O envio só ocorre com tudo válido, o botão mostra carregamento durante a requisição, e o resultado é informado por alerta (sucesso ou erro de comunicação).
 
-When you're ready, run:
+## Tecnologias
+
+- React Native + Expo (TypeScript), expo-router
+- Axios para as requisições HTTP
+- json-server como API fake
+- expo-sqlite (cache de transações e limites por categoria)
+- AsyncStorage (preferências)
+- @react-native-picker/picker
+
+## Como rodar
+
+### Pré-requisitos
+
+- Node.js 20 ou superior
+- Celular com o app **Expo Go** (ou emulador Android / simulador iOS)
+- Celular e computador na **mesma rede Wi-Fi** (no caso do celular físico)
+
+### 1. Instalar as dependências
 
 ```bash
-npm run reset-project
+git clone <url-do-repositorio>
+cd controle-gastos
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### 2. Subir a API (json-server)
 
-### Other setup steps
+Em um terminal separado, na pasta do projeto:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm run api
+```
 
-## Learn more
+Teste no navegador: `http://localhost:3000/categories` deve listar as categorias.
 
-To learn more about developing your project with Expo, look at the following resources:
+### 3. Configurar o endereço da API
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+cp .env.example .env
+```
 
-## Join the community
+Edite o `.env` com o IP do seu computador na rede local:
 
-Join our community of developers creating universal apps.
+```
+EXPO_PUBLIC_API_URL=http://192.168.0.10:3000
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Como descobrir o IP: `ipconfig` (Windows) ou `ip a` / `ifconfig` (Linux/macOS).
+
+- Emulador Android: use `http://10.0.2.2:3000`.
+- Simulador iOS: `http://localhost:3000` funciona.
+- Celular físico: **não** use `localhost`, use o IP da máquina.
+- Se o firewall perguntar, permita o acesso à porta 3000.
+
+### 4. Iniciar o app
+
+```bash
+npx expo start
+```
+
+Escaneie o QR code com o Expo Go (Android) ou com a câmera do celular (iOS). Para emulador, pressione `a` (Android) ou `i` (iOS) no terminal. Se alterar o `.env`, reinicie com `npx expo start -c`.
+
+## Rotas da API
+
+| Método | Rota | Uso |
+|---|---|---|
+| GET | `/transactions` | listar transações |
+| GET | `/transactions/:id` | detalhes |
+| POST | `/transactions` | criar |
+| PUT | `/transactions/:id` | editar |
+| DELETE | `/transactions/:id` | excluir |
+| GET | `/categories` | categorias do formulário |
+
+## Persistência de dados
+
+- **API (json-server):** fonte principal das transações e das categorias.
+- **SQLite:** cópia local das transações (usada quando a API está fora do ar) e limites mensais por categoria. Valores guardados em centavos.
+- **AsyncStorage:** tema, moeda e mês selecionado.
+
+## Problemas comuns
+
+| Sintoma | Solução |
+|---|---|
+| "Network Error" no app | conferir se o json-server está rodando com `--host 0.0.0.0` e se o IP no `.env` está correto |
+| Lista vazia no celular, mas funciona no navegador | firewall bloqueando a porta 3000, ou celular em outra rede |
+| Mudou o `.env` e nada mudou | reiniciar com `npx expo start -c` |
+
+## Estrutura do projeto
+
+```
+src/
+  app/          telas e rotas (expo-router)
+  components/   componentes reutilizáveis
+  services/     cliente Axios e chamadas da API
+  db/           schema e repositórios SQLite
+  storage/      AsyncStorage
+  hooks/        hooks próprios
+  utils/        dinheiro, datas e validadores
+  theme/        cores e espaçamentos
+api/db.json     dados do json-server
+```

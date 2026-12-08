@@ -1,18 +1,22 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { SQLiteProvider } from 'expo-sqlite';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { initializeDatabase } from '../db/schema';
+import { ThemeProvider } from '../hooks/useTheme';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+const queryClient = new QueryClient();
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <SQLiteProvider databaseName="gastos.db" onInit={initializeDatabase}>
+        <ThemeProvider>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="transacao/[id]" options={{ title: 'Detalhes' }} />
+          </Stack>
+        </ThemeProvider>
+      </SQLiteProvider>
+    </QueryClientProvider>
   );
 }

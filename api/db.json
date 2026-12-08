@@ -1,0 +1,88 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Alimentação"
+    },
+    {
+      "id": 2,
+      "name": "Transporte"
+    },
+    {
+      "id": 3,
+      "name": "Moradia"
+    },
+    {
+      "id": 4,
+      "name": "Lazer"
+    },
+    {
+      "id": 5,
+      "name": "Saúde"
+    },
+    {
+      "id": 6,
+      "name": "Salário"
+    },
+    {
+      "id": 7,
+      "name": "Outros"
+    }
+  ],
+  "transactions": [
+    {
+      "description": "Almoco",
+      "amount": 1200,
+      "categoryId": 5,
+      "date": "2026-12-08",
+      "type": "expense",
+      "note": "",
+      "id": 1
+    },
+    {
+      "description": "Almoco",
+      "amount": 1200,
+      "categoryId": 5,
+      "date": "2026-12-08",
+      "type": "expense",
+      "note": "",
+      "id": 2
+    },
+    {
+      "description": "Almoco",
+      "amount": 1200,
+      "categoryId": 5,
+      "date": "2026-12-08",
+      "type": "income",
+      "note": "",
+      "id": 3
+    },
+    {
+      "description": "Teste 24",
+      "amount": 150000,
+      "categoryId": 4,
+      "date": "2026-12-08",
+      "type": "income",
+      "note": "",
+      "id": 4
+    },
+    {
+      "description": "Teste 24",
+      "amount": 150000,
+      "categoryId": 4,
+      "date": "2026-12-08",
+      "type": "expense",
+      "note": "",
+      "id": 5
+    },
+    {
+      "description": "Teste 24",
+      "amount": 150000,
+      "categoryId": 5,
+      "date": "2026-12-08",
+      "type": "expense",
+      "note": "",
+      "id": 6
+    }
+  ]
+}
